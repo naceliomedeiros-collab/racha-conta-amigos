@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="Divida a conta com os amigos de um jeito simples.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Racha — Conta & Amigos</title>
+<style>
+:root{--bg:#08090b;--panel:#17171d;--panel2:#202027;--line:#303039;--muted:#9999a5;--green:#39ed58;--purple:#a34be8;--white:#f7f7fa;--danger:#ff6575}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 5%,#25112f 0,transparent 34%),radial-gradient(ellipse at 5% 35%,#102719 0,transparent 30%),var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+.app{width:min(100%,560px);margin:auto;padding:24px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand h1{font-size:34px;line-height:1;margin:0;color:var(--green);letter-spacing:-1.5px}
+.brand p{margin:6px 0 0;font-weight:650;font-size:16px}
+.pill{font-size:11px;color:#cbb2e4;border:1px solid #57336c;background:#26172f;padding:7px 10px;border-radius:30px}
+h2{font-size:16px;margin:0 0 14px}
+.panel{background:linear-gradient(145deg,#1c1b22,#15151a);border:1px solid #302d37;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 14px 35px #0005}
+.field-label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin:0 0 7px}
+input,select{width:100%;background:#111116;color:var(--white);border:1px solid #45404e;border-radius:12px;padding:13px 12px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #39ed581c}
+input::placeholder{color:#777783}
+.money-wrap{position:relative}
+.money-wrap span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--green);font-weight:800}
+.money-wrap input{padding-left:54px;font-size:20px;font-weight:750}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#101015;padding:5px;border-radius:13px}
+.mode-switch button{border:0;border-radius:10px;background:transparent;color:#a8a8b2;padding:11px 8px;font-weight:700;font-size:13px}
+.mode-switch button.active{background:linear-gradient(110deg,#174c27,#3a1b51);color:white;box-shadow:inset 0 0 0 1px #5b9a65}
+.hint{font-size:11px;color:var(--muted);line-height:1.45;margin:9px 0 0}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:14px;border-top:1px solid #33313a}
+.toggle-row strong{display:block;font-size:13px}
+.toggle-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.switch{appearance:none;width:46px;height:26px;background:#44434b;border-radius:30px;position:relative;cursor:pointer;flex:none;padding:0;border:0}
+.switch:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#ddd;border-radius:50%;transition:.2s}
+.switch:checked{background:#267d39}
+.switch:checked:before{left:23px;background:white}
+.cover-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.person-list{display:grid;gap:9px;margin-top:12px}
+.person-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:7px;align-items:center}
+.person-row input{padding:11px 10px}
+.person-row .remove{border:1px solid #5a3038;color:#ff8793;background:#2b171d;border-radius:10px;height:42px;font-size:19px}
+.person-row .person-amount{font-variant-numeric:tabular-nums}
+.add-btn{width:100%;border:1px dashed #62516f;color:#d9b5f3;background:#21172a;border-radius:12px;padding:11px;margin-top:10px;font-weight:700}
+.result{border-radius:22px;padding:19px 16px;text-align:center;background:linear-gradient(130deg,#0c1d11,#111018 60%,#21102c);border:1px solid transparent;background-clip:padding-box;position:relative;margin:16px 0}
+.result:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:23px;background:linear-gradient(115deg,var(--green),var(--purple))}
+.result .caption{font-size:13px;color:#ddd;font-weight:650}
+.result .amount{font-size:clamp(36px,10vw,48px);font-weight:850;letter-spacing:-2px;color:var(--green);margin:5px 0}
+.result .sub{font-size:11px;color:#aaa}
+.result-details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;text-align:left}
+.detail{background:#ffffff0b;border:1px solid #ffffff10;border-radius:11px;padding:10px}
+.detail span{display:block;color:#aaa;font-size:10px}
+.detail b{display:block;font-size:14px;margin-top:3px}
+.breakdown{margin-top:14px}
+.breakdown-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:13px}
+.breakdown-item:last-child{border:0}
+.breakdown-item span:first-child{color:#c6c5ce}
+.breakdown-item b{font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.primary,.secondary{border:0;border-radius:13px;padding:13px 10px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(100deg,#39ed58,#a5f15c);color:#071009}
+.secondary{background:#24212b;border:1px solid #51435e;color:#f2e5ff}
+.full{width:100%}
+.history-item{padding:11px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.history-item:last-child{border:0}
+.history-item small{display:block;color:var(--muted);margin-top:3px}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:8px}
+footer{text-align:center;color:#777783;font-size:10px;padding:14px 0 0}
+.hidden{display:none!important}
+@media(max-width:360px){.app{padding:19px 12px 32px}.grid{gap:8px}.person-row{grid-template-columns:minmax(0,1fr) 102px 34px}.brand h1{font-size:31px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <div class="brand"><h1>Racha</h1><p>Conta & Amigos</p></div>
+  <span class="pill">SIMPLES • RÁPIDO</span>
+</header>
+
+<section class="panel">
+  <h2>🧾 Dados da conta</h2>
+  <label class="field-label" for="mode">Como deseja dividir?</label>
+  <div class="mode-switch" id="mode">
+    <button type="button" class="active" data-mode="equal">Igualmente</button>
+    <button type="button" data-mode="individual">Por consumo</button>
+  </div>
+  <div id="equalFields">
+    <div style="margin-top:15px">
+      <label class="field-label" for="total">Valor total da conta (R$)</label>
+      <div class="money-wrap"><span>R$</span><input id="total" inputmode="decimal" value="0,00" aria-label="Valor total da conta"></div>
+    </div>
+    <div class="grid">
+      <div><label class="field-label" for="count">Número de pessoas</label><input id="count" type="number" min="1" max="100" value="2"></div>
+      <div><label class="field-label" for="fee">Taxa do garçom</label><select id="fee"><option value="0">Sem taxa</option><option value="10" selected>10%</option><option value="12">12%</option><option value="custom">Personalizada</option></select></div>
+    </div>
+  </div>
+  <div id="individualFields" class="hidden">
+    <p class="hint">Informe o nome e o valor consumido por cada pessoa. A taxa do garçom será distribuída proporcionalmente ao consumo.</p>
+    <div class="person-list" id="people"></div>
+    <button type="button" class="add-btn" id="addPerson">＋ Adicionar pessoa</button>
+    <div class="grid">
+      <div><label class="field-label" for="fee2">Taxa do garçom</label><select id="fee2"><option value="0">Sem taxa</option><option value="10" selected>10%</option><option value="12">12%</option><option value="custom">Personalizada</option></select></div>
+      <div><label class="field-label" for="customFee">Taxa personalizada (%)</label><input id="customFee" type="number" min="0" max="100" step=".1" value="10"></div>
+    </div>
+  </div>
+  <div id="equalCustom" class="hidden" style="margin-top:12px"><label class="field-label" for="customFeeEqual">Taxa personalizada (%)</label><input id="customFeeEqual" type="number" min="0" max="100" step=".1" value="10"></div>
+  <div class="toggle-row">
+    <div><strong>Adicionar couvert artístico</strong><small>Valor adicional por pessoa</small></div>
+    <input class="switch" id="coverOn" type="checkbox" aria-label="Adicionar couvert artístico">
+  </div>
+  <div id="coverFields" class="cover-fields hidden">
+    <div><label class="field-label" for="coverValue">Couvert por pessoa (R$)</label><input id="coverValue" inputmode="decimal" value="0,00"></div>
+    <div><label class="field-label" for="coverNote">Descrição (opcional)</label><input id="coverNote" placeholder="Ex.: música ao vivo"></div>
+  </div>
+</section>
+
+<section class="result" aria-live="polite">
+  <div class="caption">VALOR POR PESSOA</div>
+  <div class="amount" id="perPerson">R$ 0,00</div>
+  <div class="sub" id="resultSub">Preencha os dados para calcular</div>
+  <div class="result-details">
+    <div class="detail"><span>Total da conta</span><b id="grandTotal">R$ 0,00</b></div>
+    <div class="detail"><span>Quantidade de pessoas</span><b id="peopleCount">2</b></div>
+  </div>
+  <div class="breakdown">
+    <div class="breakdown-item"><span>Consumo / conta</span><b id="baseValue">R$ 0,00</b></div>
+    <div class="breakdown-item"><span>Taxa do garçom</span><b id="feeValue">R$ 0,00</b></div>
+    <div class="breakdown-item"><span>Couvert artístico</span><b id="coverTotal">R$ 0,00</b></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>👥 Quanto cada um paga</h2>
+  <div id="shares" class="empty">Os valores individuais aparecerão aqui.</div>
+</section>
+
+<div class="actions">
+  <button class="primary" id="shareBtn">Compartilhar resultado</button>
+  <button class="secondary" id="saveBtn">Salvar no histórico</button>
+</div>
+
+<section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h2 style="margin:0">🕘 Últimas contas</h2>
+    <button type="button" id="clearHistory" style="border:0;background:transparent;color:#c59be4;font-size:11px">Limpar</button>
+  </div>
+  <div id="history"><div class="empty">Nenhuma conta salva ainda.</div></div>
+</section>
+<footer>Racha • Seus cálculos ficam salvos somente neste aparelho.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => (Number.isFinite(n)?n:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function parseMoney(v){if(typeof v==='number')return v;let s=String(v||'').trim().replace(/\s/g,'').replace(/^R\$/i,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');let n=Number(s);return Number.isFinite(n)?Math.max(0,n):0}
+function val(id){return parseMoney($(id).value)}
+function feeRate(which){let v=$(which).value;return v==='custom'?Math.max(0,Math.min(100,Number($(which==='fee'?'customFeeEqual':'customFee').value)||0)):Number(v)||0}
+let mode='equal',lastResult=null;
+function addPerson(name='',amount='0,00'){let row=document.createElement('div');row.className='person-row';row.innerHTML='<input class="person-name" aria-label="Nome da pessoa" placeholder="Nome" maxlength="35"><input class="person-amount" aria-label="Valor consumido" inputmode="decimal" placeholder="0,00"><button type="button" class="remove" aria-label="Remover pessoa">×</button>';row.querySelector('.person-name').value=name;row.querySelector('.person-amount').value=amount;row.querySelectorAll('input').forEach(x=>x.addEventListener('input',calculate));row.querySelector('.remove').addEventListener('click',()=>{if($('people').children.length>1){row.remove();calculate()}});$('people').appendChild(row)}
+function getPeople(){return [...$('people').querySelectorAll('.person-row')].map((r,i)=>({name:r.querySelector('.person-name').value.trim()||`Pessoa ${i+1}`,amount:parseMoney(r.querySelector('.person-amount').value)}))}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('equalFields').classList.toggle('hidden',m!=='equal');$('individualFields').classList.toggle('hidden',m!=='individual');$('equalCustom').classList.toggle('hidden',!(m==='equal'&&$('fee').value==='custom'));calculate()}
+function calculate(){
+ const coverOn=$('coverOn').checked,coverPer=coverOn?val('coverValue'):0;
+ let people=[],base=0,fee=0,cover=0,rate=feeRate(mode==='equal'?'fee':'fee2');
+ if(mode==='equal'){
+   let count=Math.max(1,Math.min(100,parseInt($('count').value)||1));$('count').value=count;
+   base=val('total');fee=base*rate/100;cover=coverPer*count;
+   let each=(base+fee)/count+coverPer;
+   people=Array.from({length:count},(_,i)=>({name:`Pessoa ${i+1}`,amount:each}));
+ }else{
+   people=getPeople();base=people.reduce((s,p)=>s+p.amount,0);fee=base*rate/100;cover=coverPer*people.length;
+   people=people.map(p=>({...p,amount:p.amount+(base>0?(fee*p.amount/base):0)+coverPer}));
+ }
+ let total=base+fee+cover,each=people.length?total/people.length:0;
+ $('perPerson').textContent=money(each);$('grandTotal').textContent=money(total);$('peopleCount').textContent=people.length;
+ $('baseValue').textContent=money(base);$('feeValue').textContent=money(fee);$('coverTotal').textContent=money(cover);
+ $('resultSub').textContent=mode==='equal'?'Divisão igual • taxa e couvert incluídos':'Média por pessoa • taxa proporcional ao consumo';
+ $('shares').innerHTML='';
+ if(mode==='individual'){
+   people.forEach(p=>{let d=document.createElement('div');d.className='breakdown-item';let s=document.createElement('span'),b=document.createElement('b');s.textContent=p.name;b.textContent=money(p.amount);d.append(s,b);$('shares').appendChild(d)});
+ }else{$('shares').innerHTML=`<div class="empty">${people.length} pessoas • ${money(each)} para cada uma</div>`}
+ lastResult={mode,base,fee,cover,total,people,rate,coverPer,coverNote:$('coverNote').value};
+}
+function summary(){if(!lastResult)return '';let r=lastResult;let lines=['RACHA — CONTA & AMIGOS','',`Conta: ${money(r.base)}`,`Taxa do garçom (${r.rate}%): ${money(r.fee)}`,`Couvert: ${money(r.cover)}`,`TOTAL: ${money(r.total)}`,'','VALOR POR PESSOA:'];if(mode==='individual')r.people.forEach(p=>lines.push(`${p.name}: ${money(p.amount)}`));else lines.push(`${r.people.length} pessoas: ${money(r.total/r.people.length)} cada`);return lines.join('\n')}
+function history(){let arr=[];try{arr=JSON.parse(localStorage.getItem('rachaHistory')||'[]')}catch{};return arr}
+function renderHistory(){let arr=history();$('history').innerHTML='';if(!arr.length){$('history').innerHTML='<div class="empty">Nenhuma conta salva ainda.</div>';return}arr.slice(0,8).forEach(item=>{let d=document.createElement('div');d.className='history-item';let l=document.createElement('div'),r=document.createElement('b');l.textContent=item.date;let sm=document.createElement('small');sm.textContent=`${item.count} pessoas`;l.appendChild(sm);r.textContent=money(item.total);d.append(l,r);$('history').appendChild(d)})}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('fee').addEventListener('change',()=>{$('equalCustom').classList.toggle('hidden',$('fee').value!=='custom');calculate()});
+['total','count','fee2','customFee','customFeeEqual','coverValue','coverNote','coverOn'].forEach(id=>$(id).addEventListener('input',calculate));
+$('coverOn').addEventListener('change',()=>{$('coverFields').classList.toggle('hidden',!$('coverOn').checked);calculate()});
+$('addPerson').addEventListener('click',()=>{if($('people').children.length<100)addPerson();calculate()});
+$('shareBtn').addEventListener('click',async()=>{let text=summary();if(navigator.share){try{await navigator.share({title:'Racha — Conta & Amigos',text})}catch(e){}}else{let url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank') }});
+$('saveBtn').addEventListener('click',()=>{let r=lastResult;if(!r)return;let arr=history();arr.unshift({date:new Date().toLocaleString('pt-BR'),total:r.total,count:r.people.length,summary:summary()});localStorage.setItem('rachaHistory',JSON.stringify(arr.slice(0,30)));renderHistory();$('saveBtn').textContent='Salvo!';setTimeout(()=>$('saveBtn').textContent='Salvar no histórico',1300)});
+$('clearHistory').addEventListener('click',()=>{if(confirm('Deseja apagar o histórico salvo neste aparelho?')){localStorage.removeItem('rachaHistory');renderHistory()}});
+addPerson('','0,00');addPerson('','0,00');renderHistory();calculate();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
